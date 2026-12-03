@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>河源理工学校智慧校园 · 基础实用版演示</title>
+<style>
+  :root {
+    --primary: #165DFF; --primary-dark: #0E42D2; --primary-light: #E8F3FF;
+    --green: #00B42A; --green-light: #E8FFEA; --orange: #FF7D00; --orange-light: #FFF7E8;
+    --bg: #F4F6F9; --card: #FFFFFF; --text: #1D2129; --sub: #4E5969; --muted: #86909C; --border: #E5E6EB;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; }
+
+  .top-bar {
+    position: sticky; top: 0; z-index: 100; height: 44px;
+    background: #1E293B; color: #fff; padding: 0 14px;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.14);
+  }
+  .brand { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; white-space: nowrap; }
+  .logo { width: 25px; height: 25px; border-radius: 6px; background: var(--primary); display: flex; align-items: center; justify-content: center; font-size: 13px; }
+  .badge-lite { font-size: 10px; background: rgba(255,255,255,0.16); color: #CBD5E1; padding: 1px 7px; border-radius: 99px; }
+  .tabs { display: flex; background: rgba(255,255,255,0.1); padding: 2px; border-radius: 7px; gap: 2px; }
+  .tab { border: none; background: transparent; color: #CBD5E1; padding: 4px 11px; border-radius: 5px; font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+  .tab.active { background: #fff; color: #0F172A; }
+
+  .section { display: none; }
+  .section.active { display: block; }
+  .pill { display: inline-block; padding: 2px 7px; border-radius: 99px; font-size: 10.5px; font-weight: 600; }
+  .p-blue { background: var(--primary-light); color: var(--primary); }
+  .p-green { background: var(--green-light); color: var(--green); }
+  .p-orange { background: var(--orange-light); color: var(--orange); }
+  .btn { border: none; background: var(--primary); color: #fff; padding: 6px 12px; border-radius: 7px; font-size: 12px; font-weight: 600; cursor: pointer; }
+  .btn.outline { background: var(--primary-light); color: var(--primary); }
+  .btn.green { background: var(--green); }
+  .btn.full { width: 100%; padding: 9px; margin-top: 8px; }
+
+  /* Mobile Mini Program */
+  .mp-wrap { max-width: 1060px; margin: 0 auto; padding: 18px 14px 40px; display: flex; justify-content: center; align-items: flex-start; gap: 24px; }
+  .phone {
+    width: 380px; min-height: 700px; background: #F5F7FA; border-radius: 32px; border: 8px solid #334155;
+    box-shadow: 0 16px 36px rgba(15,23,42,0.15); display: flex; flex-direction: column; overflow: hidden; flex-shrink: 0;
+  }
+  .wx-top { background: var(--primary); color: #fff; padding: 10px 14px; }
+  .wx-row { display: flex; justify-content: space-between; align-items: center; }
+  .role-switch { display: flex; gap: 6px; margin-top: 8px; }
+  .r-btn { flex: 1; border: 1px solid rgba(255,255,255,0.35); background: rgba(255,255,255,0.12); color: #fff; padding: 4px; border-radius: 6px; font-size: 11px; cursor: pointer; }
+  .r-btn.active { background: #fff; color: var(--primary-dark); font-weight: 700; }
+  .mp-body { flex: 1; padding: 12px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
+  .mp-page { display: none; flex-direction: column; gap: 10px; }
+  .mp-page.active { display: flex; }
+  .card { background: #fff; border-radius: 12px; padding: 13px; border: 1px solid var(--border); }
+  .card-h { font-size: 13.5px; font-weight: 700; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
+  .grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px 4px; }
+  .g-item { display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer; padding: 6px 2px; border-radius: 8px; }
+  .g-item:hover { background: #F2F6FC; }
+  .g-ico { width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 19px; color: #fff; }
+  .g-lbl { font-size: 11px; color: var(--text); font-weight: 600; text-align: center; }
+  .row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px dashed #EEF1F6; font-size: 12px; gap: 8px; }
+  .row:last-child { border-bottom: none; padding-bottom: 0; }
+  .inp, .sel, .txt { width: 100%; border: 1px solid #D9DCE3; border-radius: 7px; padding: 7px 9px; font-size: 12px; font-family: inherit; margin-bottom: 7px; }
+  .mp-nav { display: grid; grid-template-columns: repeat(4, 1fr); background: #fff; border-top: 1px solid var(--border); padding: 6px 4px 9px; }
+  .n-btn { border: none; background: transparent; color: var(--muted); font-size: 10.5px; display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: pointer; }
+  .n-btn.active { color: var(--primary); font-weight: 700; }
+
+  .side-info { flex: 1; max-width: 440px; display: flex; flex-direction: column; gap: 12px; }
+  .info-box { background: #fff; border-radius: 12px; padding: 16px; border: 1px solid var(--border); }
+  .info-box h3 { font-size: 14.5px; color: var(--text); margin-bottom: 8px; }
+  .info-box ul { padding-left: 18px; font-size: 12.5px; color: var(--sub); display: flex; flex-direction: column; gap: 6px; }
+
+  /* OA Admin */
+  .oa-wrap { max-width: 1160px; margin: 0 auto; padding: 18px 16px 40px; }
+  .kpi-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-bottom: 16px; }
+  .kpi { background: #fff; border-radius: 12px; padding: 15px; border: 1px solid var(--border); }
+  .kpi .v { font-size: 26px; font-weight: 800; color: var(--primary-dark); margin: 4px 0; }
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  th { background: #F7F9FC; text-align: left; padding: 9px; border-bottom: 1px solid var(--border); color: var(--sub); }
+  td { padding: 9px; border-bottom: 1px solid #F0F2F5; }
+
+  /* Portal */
+  .portal-wrap { max-width: 1120px; margin: 0 auto; padding: 18px 16px 40px; }
+  .p-hero { background: linear-gradient(120deg, #1E3A8A, #2563EB); color: #fff; border-radius: 14px; padding: 28px 24px; margin-bottom: 16px; }
+  .p-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+
+  .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(70px); background: #1E293B; color: #fff; padding: 9px 16px; border-radius: 8px; font-size: 12.5px; opacity: 0; transition: 0.22s; z-index: 999; }
+  .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+
+  @media (max-width: 860px) { .mp-wrap { flex-direction: column; align-items: center; } .side-info { max-width: 100%; width: 100%; } }
+  @media (max-width: 420px) { .phone { width: 100%; border-width: 4px; border-radius: 16px; } .badge-lite { display: none; } }
+</style>
+</head>
+<body>
+
+<header class="top-bar">
+  <div class="brand">
+    <div class="logo">理</div>
+    <span>河源理工智慧校园</span>
+    <span class="badge-lite">基础实用版 · 精准稳妥交付</span>
+  </div>
+  <div class="tabs">
+    <button class="tab active" onclick="goView('mp', this)">📱 微信小程序</button>
+    <button class="tab" onclick="goView('oa', this)">💻 OA管理与汇总</button>
+    <button class="tab" onclick="goView('portal', this)">🌐 响应式门户</button>
+  </div>
+</header>
+
+<!-- 1. 微信小程序（精简实用版） -->
+<section id="v-mp" class="section active">
+  <div class="mp-wrap">
+    <div class="phone">
+      <div class="wx-top">
+        <div class="wx-row">
+          <strong style="font-size:14px">河源理工智慧校园（基础版）</strong>
+          <span style="font-size:11px;opacity:0.85">••• | ⊙</span>
+        </div>
+        <div class="role-switch">
+          <button class="r-btn active" onclick="setRole('stu', this)">👨‍🎓 学生端</button>
+          <button class="r-btn" onclick="setRole('tea', this)">👩‍🏫 教师/班主任</button>
+        </div>
+      </div>
+
+      <div class="mp-body">
+        <!-- 首页 -->
+        <div id="p-home" class="mp-page active">
+          <div class="card" style="background:linear-gradient(135deg,#1E3A8A,#2563EB);color:#fff;border:none">
+            <div style="font-size:14px;font-weight:700" id="h-name">你好，陈志远同学（24级数控1班）</div>
+            <div style="font-size:11.5px;opacity:0.9;margin-top:3px" id="h-sub">智能制造专业部 · 东区3栋408室</div>
+          </div>
+
+          <div class="card">
+            <div class="card-h"><span>核心刚需应用（4大高频）</span><span class="pill p-blue">去APP改小程序</span></div>
+            <div class="grid4">
+              <div class="g-item" onclick="goMp('intern')"><div class="g-ico" style="background:#00B42A">📍</div><div class="g-lbl">实习打卡</div></div>
+              <div class="g-item" onclick="goMp('leave')"><div class="g-ico" style="background:#165DFF">📝</div><div class="g-lbl">请假审批</div></div>
+              <div class="g-item" onclick="goMp('study')"><div class="g-ico" style="background:#0EA5E9">📊</div><div class="g-lbl">查分课表</div></div>
+              <div class="g-item" onclick="goMp('repair')"><div class="g-ico" style="background:#FF7D00">🔧</div><div class="g-lbl">宿舍报修</div></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-h"><span>校园通知与待办</span><span class="pill p-green">OA同步</span></div>
+            <div id="home-todos"></div>
+          </div>
+        </div>
+
+        <!-- 实习打卡与周记（无AI风控，常规提交） -->
+        <div id="p-intern" class="mp-page">
+          <div class="card">
+            <div class="card-h"><span>📍 岗位实习定位签到</span><span class="pill p-green">小程序打卡</span></div>
+            <div style="font-size:12px;color:var(--sub);margin-bottom:6px">
+              实习单位：河源高新区精密智造有限公司<br/>当前定位：河源国家高新区兴业大道 88 号
+            </div>
+            <button class="btn green full" onclick="toast('✅ 定位签到成功，考勤记录已上传学校后台')">立即定位打卡</button>
+          </div>
+          <div class="card">
+            <div class="card-h"><span>📖 提交本周实习日志</span></div>
+            <textarea class="txt" rows="3">本周在车间学习数控车床基本操作与零件测量，按时出勤完成师傅交代的加工任务。</textarea>
+            <button class="btn full" onclick="toast('✅ 实习日志已提交，等待指导教师人工审阅')">提交实习日志</button>
+          </div>
+        </div>
+
+        <!-- 常规请假审批（无门禁联动，标准线上流转） -->
+        <div id="p-leave" class="mp-page">
+          <div class="card">
+            <div class="card-h"><span>📝 学生请假申请 / 班主任审批</span></div>
+            <select class="sel"><option>病假</option><option>事假</option><option>公假</option></select>
+            <input class="inp" value="2026-12-03 14:00 至 2026-12-04 08:00" />
+            <textarea class="txt" rows="2" placeholder="请假事由...">身体不适需前往市医院就诊，已电话告知家长。</textarea>
+            <button class="btn full" onclick="toast('✅ 请假申请已提交班主任审核（基础流程）')">提交请假单</button>
+          </div>
+        </div>
+
+        <!-- 成绩课表与评教 -->
+        <div id="p-study" class="mp-page">
+          <div class="card">
+            <div class="card-h"><span>📊 成绩查询（省平台导入）</span></div>
+            <div class="row"><span>数控编程与实训</span><strong>94 分</strong></div>
+            <div class="row"><span>机械制图与 CAD</span><strong>89 分</strong></div>
+            <div class="row"><span>电工电子基础</span><strong>85 分</strong></div>
+          </div>
+          <div class="card">
+            <div class="card-h"><span>📅 今日课表与宿舍信息</span></div>
+            <div class="row"><span>1-2节 机械制图（A204）</span><span class="pill p-blue">理论</span></div>
+            <div class="row"><span>3-4节 数控加工实训（B302）</span><span class="pill p-orange">实训</span></div>
+            <div class="row"><span>住宿信息：东区3栋 408室</span><span class="pill p-green">正常</span></div>
+          </div>
+        </div>
+
+        <!-- 宿舍报修 -->
+        <div id="p-repair" class="mp-page">
+          <div class="card">
+            <div class="card-h"><span>🔧 校园故障报修（对接原报修系统）</span></div>
+            <input class="inp" value="东区 3 栋 408 宿舍照明灯不亮" />
+            <button class="btn full" onclick="toast('✅ 报修单已同步推送至学校后勤报修系统')">提交报修</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="mp-nav">
+        <button class="n-btn active" data-p="home" onclick="goMp('home')"><span>🏠</span><span>首页</span></button>
+        <button class="n-btn" data-p="intern" onclick="goMp('intern')"><span>📍</span><span>实习</span></button>
+        <button class="n-btn" data-p="leave" onclick="goMp('leave')"><span>📝</span><span>请假</span></button>
+        <button class="n-btn" data-p="study" onclick="goMp('study')"><span>📊</span><span>查询</span></button>
+      </div>
+    </div>
+
+    <div class="side-info">
+      <div class="info-box">
+        <h3>📌 基础实用版定位说明</h3>
+        <ul>
+          <li><strong>精准保底交付</strong>：严格覆盖原需求总表核心必备条款，去除了开发成本高或争议大的复杂排课、原生 APP 与前沿 AI 模块。</li>
+          <li><strong>核心包含内容</strong>：
+            <br/>① 学生档案/查分/课表/宿舍/常规请假（轻量版）；
+            <br/>② 实习定位打卡、周记提交、考评与毕业生质量报告导出（微信小程序版）；
+            <br/>③ OA 单点跳转 + 既有系统基础数据定时汇总统计；
+            <br/>④ 门户 PC/手机自适应改版 + 等保二级基础合规架构。
+          </li>
+          <li><strong>不含内容（可在标准版/旗舰版升级）</strong>：不含 AI 智能助手、AI 实习风控预警、电子假条门禁联动、5大专业部深度智慧实训、视察汇报大屏、VR 看校及数字孪生。</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 2. OA 后台与基础数据汇总 -->
+<section id="v-oa" class="section">
+  <div class="oa-wrap">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:8px">
+      <div>
+        <h2 style="font-size:18px">河源理工学校 · OA 统一后台与基础数据汇总</h2>
+        <div style="font-size:12px;color:var(--muted)">PC 端集成于学校现有 OA，负责批量导入导出、基础报表统计与等保合规审计</div>
+      </div>
+      <div style="display:flex;gap:8px">
+        <button class="btn outline" onclick="toast('📥 已批量导入本学期成绩与学籍 Excel')">批量导入 Excel</button>
+        <button class="btn green" onclick="toast('📄 已导出《毕业生质量年度统计表.xlsx》')">导出质量报告</button>
+      </div>
+    </div>
+
+    <div class="kpi-row">
+      <div class="kpi"><div style="font-size:12px;color:var(--muted)">在校学生总数</div><div class="v">5,860</div><div style="font-size:11px;color:var(--green)">已同步省中职平台数据</div></div>
+      <div class="kpi"><div style="font-size:12px;color:var(--muted)">在岗实习学生</div><div class="v">1,640</div><div style="font-size:11px;color:var(--sub)">今日小程序签到 1,592 人</div></div>
+      <div class="kpi"><div style="font-size:12px;color:var(--muted)">已汇集校内系统</div><div class="v">5 套</div><div style="font-size:11px;color:var(--sub)">OA / 一卡通 / 报修 / 报名 / 门户</div></div>
+      <div class="kpi"><div style="font-size:12px;color:var(--muted)">等保二级合规状态</div><div class="v" style="color:var(--green)">合规</div><div style="font-size:11px;color:var(--sub)">三权分立 · 审计日志留存</div></div>
+    </div>
+
+    <div class="card">
+      <div class="card-h"><span>学生实习与考勤基础台账</span><span class="pill p-blue">标准后台列表</span></div>
+      <div style="overflow-x:auto">
+        <table>
+          <thead><tr><th>学号</th><th>姓名</th><th>专业部/班级</th><th>实习企业</th><th>本周签到</th><th>周记状态</th></tr></thead>
+          <tbody>
+            <tr><td>20240108</td><td>陈志远</td><td>智能制造·24数控1班</td><td>河源高新区精密智造有限公司</td><td>5/5 天</td><td><span class="pill p-orange">待人工审阅</span></td></tr>
+            <tr><td>20240215</td><td>林嘉豪</td><td>交通旅游·24新能源1班</td><td>比亚迪河源合作售后中心</td><td>5/5 天</td><td><span class="pill p-green">已审阅</span></td></tr>
+            <tr><td>20240322</td><td>李思琪</td><td>商务管理·24电商2班</td><td>河源跨境电商产业园</td><td>5/5 天</td><td><span class="pill p-green">已审阅</span></td></tr>
+            <tr><td>20240411</td><td>谢雨桐</td><td>艺术教育·24幼保1班</td><td>河源市直机关幼儿园</td><td>3/5 天</td><td><span class="pill p-orange">缺卡2天</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 3. 响应式门户（干净基础版） -->
+<section id="v-portal" class="section">
+  <div class="portal-wrap">
+    <div class="card" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px">
+      <div><strong>河源理工学校</strong> <span style="font-size:12px;color:var(--muted)">· PC/手机自适应门户升级版</span></div>
+      <div style="display:flex;gap:14px;font-size:13px;color:var(--sub)">
+        <span>学校概况</span><span>专业介绍</span><span>招生就业</span><span>新闻公告</span>
+        <span style="color:var(--primary);font-weight:700;cursor:pointer" onclick="goView('oa', document.querySelectorAll('.tab')[1])">教工OA登录</span>
+      </div>
+    </div>
+    <div class="p-hero">
+      <h1 style="font-size:24px;margin-bottom:6px">河源理工学校 · 国家级示范性中等职业学校</h1>
+      <p style="font-size:13px;opacity:0.92">广东省河源市东环路东江教育城 · 设智能制造、电子信息、交通旅游、商务管理、艺术教育 5 大专业部 26 个专业。</p>
+    </div>
+    <div class="p-grid">
+      <div class="card"><div class="card-h"><span>📢 校园新闻公告</span></div><div class="row"><span>2026年秋季招生简章正式发布</span><span style="color:var(--muted)">12-01</span></div><div class="row"><span>我校学子在省技能大赛斩获佳绩</span><span style="color:var(--muted)">11-26</span></div><div class="row"><span>关于启用智慧校园小程序的通知</span><span style="color:var(--muted)">11-18</span></div></div>
+      <div class="card"><div class="card-h"><span>🏫 5 大专业部导航</span></div><div class="row"><span>智能制造 / 电子信息专业部</span><span class="pill p-blue">8个专业</span></div><div class="row"><span>交通旅游 / 商务管理专业部</span><span class="pill p-green">12个专业</span></div><div class="row"><span>艺术教育专业部</span><span class="pill p-orange">6个专业</span></div></div>
+      <div class="card"><div class="card-h"><span>🛡️ 门户安全与运维</span></div><p style="font-size:12.5px;color:var(--sub)">支持 PC 端与手机浏览器自适应排版，配备 HTTPS 加密、基础防篡改监测与日常安全运维支撑。</p></div>
+    </div>
+  </div>
+</section>
+
+<div id="toast" class="toast"></div>
+<script>
+  function toast(m){ const t=document.getElementById('toast'); t.textContent=m; t.classList.add('show'); clearTimeout(window._t); window._t=setTimeout(()=>t.classList.remove('show'),2400); }
+  function goView(id, btn){ document.querySelectorAll('.section').forEach(s=>s.classList.remove('active')); document.getElementById('v-'+id).classList.add('active'); document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active')); if(btn) btn.classList.add('active'); }
+  function goMp(id){ document.querySelectorAll('.mp-page').forEach(p=>p.classList.remove('active')); document.getElementById('p-'+id).classList.add('active'); document.querySelectorAll('.n-btn').forEach(b=>b.classList.toggle('active', b.dataset.p===id)); }
+  function setRole(r, btn){
+    document.querySelectorAll('.r-btn').forEach(b=>b.classList.remove('active')); if(btn) btn.classList.add('active');
+    if(r==='stu'){
+      document.getElementById('h-name').textContent='你好，陈志远同学（24级数控1班）';
+      document.getElementById('h-sub').textContent='智能制造专业部 · 东区3栋408室';
+      document.getElementById('home-todos').innerHTML='<div class="row"><span>今日岗位实习签到</span><button class="btn green" onclick="goMp(\'intern\')">去打卡</button></div><div class="row"><span>期末教学评价问卷</span><button class="btn outline" onclick="toast(\'已提交匿名评教\')">去评教</button></div>';
+    } else {
+      document.getElementById('h-name').textContent='你好，林老师（24级数控1班班主任）';
+      document.getElementById('h-sub').textContent='待审请假 2 条 · 待人工审阅实习日志 18 份';
+      document.getElementById('home-todos').innerHTML='<div class="row"><span>周子豪病假申请（1天）</span><button class="btn green" onclick="toast(\'已批准请假申请\')">同意</button></div><div class="row"><span>人工审阅本周学生实习日志</span><button class="btn outline" onclick="toast(\'进入实习日志人工列表\')">去审阅</button></div>';
+    }
+    goMp('home');
+  }
+  setRole('stu', document.querySelector('.r-btn'));
+</script>
+</body>
+</html>
